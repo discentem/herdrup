@@ -1,0 +1,41 @@
+name: CodeQL Swift
+on: workflow_dispatch
+jobs:
+  analyze:
+    runs-on: macos-26
+    timeout-minutes: 120
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          D=/Applications/Xcode_27.2.app/Contents/Developer
+          echo "swift-plugin-server archs: $(lipo -archs $D/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-plugin-server)"
+          uname -m
+      - name: Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain || true
+      - name: Generate project
+        run: brew install xcodegen && xcodegen generate
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: swift
+          queries: security-extended
+          build-mode: manual
+      - name: Build
+        run: |
+          xcodebuild build -project Herdr.xcodeproj -scheme Herdr -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=
+      - uses: github/codeql-action/analyze@v3
+        with:
+          output: sarif-results
+          upload: never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sarif
+          path: sarif-results
