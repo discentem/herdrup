@@ -5,7 +5,7 @@ on:
     branches: [codeql-scan]
 jobs:
   analyze:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 120
     permissions:
       security-events: write
@@ -16,9 +16,9 @@ jobs:
       - name: Select Xcode
         run: |
           ls -d /Applications/Xcode*.app
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          sudo xcode-select -s /Applications/Xcode.app
           xcodebuild -version
-          D=/Applications/Xcode_27.2.app/Contents/Developer
+          D=/Applications/Xcode.app/Contents/Developer
           echo "swift-plugin-server archs: $(lipo -archs $D/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-plugin-server)"
           uname -m
       - name: Metal toolchain
