@@ -1,5 +1,8 @@
 name: CodeQL Swift
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [codeql-scan]
 jobs:
   analyze:
     runs-on: macos-26
